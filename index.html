@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gradient Studio</title>
+  <link rel="stylesheet" href="assets/styles/style.css">
+
+</head>
+<body>
+  <div class="header">
+    <div class="header-left">
+      <div class="logo">🎨</div>
+      <h1>Gradient Studio </h1>
+    </div>
+    <div class="header-actions">
+      <button class="header-btn" onclick="showImportModal()">📥 Импорт CSS</button>
+      <button class="header-btn" onclick="exportGradient()"> Экспорт</button>
+      <button class="header-btn" onclick="downloadPNG()">️ PNG</button>
+      <button class="header-btn" onclick="clearHistory()">️ История</button>
+    </div>
+  </div>
+  <div class="main-layout">
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Тип градиента</div>
+        <div class="sidebar-control">
+          <select id="gradientType">
+            <option value="linear"> Линейный</option>
+            <option value="radial">⭕ Радиальный</option>
+            <option value="conic">🔄 Конический</option>
+            <option value="mesh">🕸️ Mesh (SVG)</option>
+          </select>
+        </div>
+      </div>
+      <div class="sidebar-section" id="directionSection">
+        <div class="sidebar-section-title">Направление</div>
+        <div class="direction-grid">
+          <button class="dir-btn" data-angle="315">↖</button>
+          <button class="dir-btn" data-angle="0">↑</button>
+          <button class="dir-btn" data-angle="45">↗</button>
+          <button class="dir-btn" data-angle="270">←</button>
+          <button class="dir-btn active" data-angle="135">✦</button>
+          <button class="dir-btn" data-angle="90">→</button>
+          <button class="dir-btn" data-angle="225">↙</button>
+          <button class="dir-btn" data-angle="180">↓</button>
+          <button class="dir-btn" data-angle="0">⟳</button>
+        </div>
+        <div class="sidebar-control" style="margin-top:10px">
+          <label>Точный угол</label>
+          <input type="range" id="angleSlider" min="0" max="360" value="135">
+          <div class="range-value" id="angleDisplay">135°</div>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Цвета градиента</div>
+        <div class="gradient-bar-container" id="gradientBarContainer">
+          <div class="gradient-bar" id="gradientBar"></div>
+        </div>
+        <div class="color-editor" id="colorEditor">
+          <div class="color-editor-row">
+            <div class="color-swatch" id="currentSwatch">
+              <input type="color" id="currentColorPicker" value="#7c3aed">
+            </div>
+            <input type="text" class="color-hex" id="currentHex" value="#7c3aed" maxlength="7">
+          </div>
+          <div class="color-editor-row">
+            <span class="alpha-label">A:</span>
+            <input type="range" class="alpha-slider" id="alphaSlider" min="0" max="100" value="100">
+            <span class="alpha-label" id="alphaDisplay">100%</span>
+          </div>
+          <div class="color-editor-row">
+            <span class="alpha-label">Поз:</span>
+            <input type="range" class="alpha-slider" id="positionSlider" min="0" max="100" value="0">
+            <span class="alpha-label" id="positionDisplay">0%</span>
+          </div>
+        </div>
+
+        <div class="stop-actions">
+          <button class="stop-action-btn" onclick="addStopAtCurrent()">+ Добавить</button>
+          <button class="stop-action-btn danger" onclick="removeSelectedStop()">✕ Удалить</button>
+        </div>
+        <div style="margin-top:12px">
+          <label style="color:rgba(255,255,255,0.8);font-size:0.8em;font-weight:500">Гармония цвета:</label>
+          <div class="harmony-colors" id="harmonyColors"></div>
+        </div>
+      </div>
+      <div class="sidebar-section" id="radialOptions" style="display:none">
+        <div class="sidebar-section-title">Параметры</div>
+        <div class="sidebar-control">
+          <label>Форма</label>
+          <select id="shapeSelect">
+            <option value="circle">Круг</option>
+            <option value="ellipse">Эллипс</option>
+          </select>
+        </div>
+        <div class="sidebar-control">
+          <label>Позиция центра</label>
+          <select id="positionSelect">
+            <option value="center">Центр</option>
+            <option value="top">Сверху</option>
+            <option value="bottom">Снизу</option>
+            <option value="left">Слева</option>
+            <option value="right">Справа</option>
+            <option value="top left">Сверху слева</option>
+            <option value="top right">Сверху справа</option>
+            <option value="bottom left">Снизу слева</option>
+            <option value="bottom right">Снизу справа</option>
+          </select>
+        </div>
+        <div class="sidebar-control">
+          <label>Размер</label>
+          <select id="sizeSelect">
+            <option value="farthest-corner">Дальний угол</option>
+            <option value="closest-corner">Ближний угол</option>
+            <option value="farthest-side">Дальняя сторона</option>
+            <option value="closest-side">Ближняя сторона</option>
+          </select>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Повторение</div>
+        <div class="sidebar-control">
+          <select id="repeatSelect">
+            <option value="no-repeat">Без повтора</option>
+            <option value="repeat">Повторять</option>
+            <option value="repeat-x">По горизонтали</option>
+            <option value="repeat-y">По вертикали</option>
+          </select>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Анимация</div>
+        <div class="toggle-row">
+          <label>Анимировать градиент</label>
+          <div class="toggle-switch" id="animToggle" onclick="toggleAnimation()"></div>
+        </div>
+        <div class="sidebar-control" style="margin-top:10px" id="animSpeedControl" style="display:none">
+          <label>Скорость (сек)</label>
+          <input type="range" id="animSpeed" min="1" max="20" value="4">
+          <div class="range-value" id="animSpeedDisplay">4с</div>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <button class="sidebar-btn sidebar-btn-primary" onclick="randomGradient()">🎲 Случайный</button>
+        <button class="sidebar-btn sidebar-btn-secondary" onclick="showPresetsModal()"> Коллекция градиентов</button>
+        <button class="sidebar-btn sidebar-btn-secondary" onclick="saveToHistory()">💾 Сохранить</button>
+      </div>
+    </div>
+    <div class="content">
+      <div class="copy-bar">
+        <button class="copy-btn-main" onclick="copyCSS()">
+          📋 Скопировать CSS
+        </button>
+      </div>
+      <div class="preview-grid">
+        <div class="preview-card">
+          <div class="preview-card-title">Текст</div>
+          <div class="text-preview-box" id="textPreviewBox">
+            <h2 id="textPreview">Градиент</h2>
+            <p id="textPreviewSub">Красивый текст</p>
+          </div>
+        </div>
+        <div class="preview-card">
+          <div class="preview-card-title">Фон</div>
+          <div class="bg-preview-box" id="bgPreview">
+            Фоновый градиент
+          </div>
+        </div>
+        <div class="preview-card full-width">
+          <div class="preview-card-title">UI-элементы</div>
+          <div class="ui-elements" id="uiElements">
+            <button class="ui-btn" id="uiBtn">Кнопка</button>
+            <div class="ui-card" id="uiCard">
+              <h4>Карточка</h4>
+              <p>Описание элемента</p>
+            </div>
+            <span class="ui-badge" id="uiBadge">Бейдж</span>
+            <div class="ui-avatar" id="uiAvatar">АБ</div>
+            <div class="ui-progress">
+              <div class="ui-progress-fill" id="uiProgress"></div>
+            </div>
+            <input class="ui-input" id="uiInput" placeholder="Поле ввода...">
+          </div>
+        </div>
+        <div class="preview-card full-width">
+          <div class="preview-card-title">CSS код</div>
+          <div class="css-output-container">
+            <div class="css-tabs">
+              <button class="css-tab active" data-format="css" onclick="switchFormat('css')">CSS</button>
+              <button class="css-tab" data-format="scss" onclick="switchFormat('scss')">SCSS</button>
+              <button class="css-tab" data-format="tailwind" onclick="switchFormat('tailwind')">Tailwind</button>
+              <button class="css-tab" data-format="svg" onclick="switchFormat('svg')">SVG</button>
+              <button class="css-tab" data-format="react" onclick="switchFormat('react')">React</button>
+            </div>
+            <div class="css-code" id="cssOutput">
+              <button class="css-copy-btn" onclick="copyCSS()">Копировать</button>
+            </div>
+          </div>
+        </div>
+        <div class="preview-card full-width">
+          <div class="preview-card-title">История</div>
+          <div class="history-list" id="historyList">
+            <span style="color:var(--text-secondary);font-size:0.85em">История пуста. Нажмите "Сохранить" чтобы
+              добавить.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-overlay" id="presetsModal">
+    <div class="modal">
+      <h3>🎨 Коллекция градиентов</h3>
+      <div class="presets-grid" id="presetsGrid"></div>
+      <div class="modal-actions">
+        <button class="modal-btn modal-btn-secondary" onclick="closeModal('presetsModal')">Закрыть</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal-overlay" id="importModal">
+    <div class="modal">
+      <h3>📥 Импорт CSS градиента</h3>
+      <textarea id="importTextarea"
+        placeholder="Вставьте CSS код градиента, например:&#10;linear-gradient(135deg, #667eea 0%, #764ba2 100%)"></textarea>
+      <div class="modal-actions">
+        <button class="modal-btn modal-btn-secondary" onclick="closeModal('importModal')">Отмена</button>
+        <button class="modal-btn modal-btn-primary" onclick="importCSS()">Импортировать</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="assets/scripts/script.js"></script>
+</body>
+
+</html>
